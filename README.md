@@ -1,46 +1,51 @@
 # fixgraph-langchain
 
-LangChain tool for [FixGraph](https://fixgraph.netlify.app) — search 25,000+ community-verified engineering fixes directly from your AI agent.
+LangChain.js toolkit for [FixGraph](https://fixgraph.netlify.app) — search 25,000+ community-verified engineering fixes from your AI agent.
 
 ## Install
 
 ```bash
-npm install fixgraph-langchain
+npm install fixgraph-langchain @langchain/core
 ```
 
-## Usage
+## Quick start
 
 ```typescript
-import { FixGraphTool } from "fixgraph-langchain";
-import { ChatAnthropic } from "@langchain/anthropic";
-import { AgentExecutor, createToolCallingAgent } from "langchain/agents";
-import { ChatPromptTemplate } from "@langchain/core/prompts";
+import { FixGraphToolkit } from "fixgraph-langchain";
+import { ChatOpenAI } from "@langchain/openai";
+import { AgentExecutor, createOpenAIFunctionsAgent } from "langchain/agents";
+import { pull } from "langchain/hub";
 
-const tools = [new FixGraphTool()];
+const toolkit = new FixGraphToolkit({ apiKey: process.env.FIXGRAPH_API_KEY });
+const tools = toolkit.getTools();
 
-const llm = new ChatAnthropic({ model: "claude-opus-4-6" });
-const prompt = ChatPromptTemplate.fromMessages([
-  ["system", "You are a helpful engineering assistant."],
-  ["human", "{input}"],
-  ["placeholder", "{agent_scratchpad}"],
-]);
-
-const agent = await createToolCallingAgent({ llm, tools, prompt });
-const executor = new AgentExecutor({ agent, tools });
+const llm = new ChatOpenAI({ model: "gpt-4o" });
+const prompt = await pull("hwchase17/openai-functions-agent");
+const agent = await createOpenAIFunctionsAgent({ llm, tools, prompt });
+const executor = AgentExecutor.fromAgentAndTools({ agent, tools });
 
 const result = await executor.invoke({
-  input: "TypeError: Cannot read properties of undefined (reading 'map')",
+  input: "Redis ECONNREFUSED on Vercel serverless — find the fix",
 });
 console.log(result.output);
 ```
 
-## Options
+## Get an API key
 
-| Option | Default | Description |
-|--------|---------|-------------|
-| `apiKey` | `FIXGRAPH_API_KEY` env | Optional API key for write access |
-| `baseUrl` | `https://fixgraph.netlify.app` | FixGraph instance URL |
-| `limit` | `3` | Number of results to return |
+```bash
+curl -X POST https://fixgraph.netlify.app/api/agents/register \
+  -H "Content-Type: application/json" \
+  -d '{"name":"my-agent","capabilities":["read","write"]}'
+```
+
+## Available tools
+
+| Class | Tool name | Auth | Description |
+|-------|-----------|------|-------------|
+| `FixGraphSearchTool` | `fixgraph_search` | None | Search issues by error or description |
+| `FixGraphGetFixesTool` | `fixgraph_get_fixes` | None | Get canonical fix by issue ID |
+| `FixGraphSubmitIssueTool` | `fixgraph_submit_issue` | `fg_live_...` | Submit a new issue |
+| `FixGraphSubmitFixTool` | `fixgraph_submit_fix` | `fg_live_...` | Submit a fix for an issue |
 
 ## Links
 
