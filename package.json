@@ -1,0 +1,24 @@
+{
+  "name": "fixgraph-langchain",
+  "version": "0.1.0",
+  "description": "FixGraph tool for LangChain — search 25,000+ community-verified engineering fixes",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc"
+  },
+  "keywords": ["langchain", "fixgraph", "debugging", "ai", "tools"],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jawdat6/fixgraph-langchain"
+  },
+  "peerDependencies": {
+    "@langchain/core": ">=0.2.0"
+  },
+  "devDependencies": {
+    "@langchain/core": "^0.2.0",
+    "typescript": "^5.0.0"
+  }
+}
